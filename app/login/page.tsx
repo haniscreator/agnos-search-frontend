@@ -19,11 +19,9 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-        const res = await fetch(`/api/login`, {
+      const res = await fetch(`/api/login`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           username,
           password,
@@ -39,15 +37,13 @@ export default function LoginPage() {
         return;
       }
 
-      // For now, just store token in localStorage (simple demo)
       if (data.access_token) {
         localStorage.setItem("token", data.access_token);
         localStorage.setItem("hospital_id", hospitalId);
       }
 
-      // Go to patients page (we'll build it next)
       router.push("/patients");
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       setError("Network error");
     } finally {
@@ -58,25 +54,33 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-slate-100">
       <div className="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
-        <h1 className="text-2xl font-bold mb-6 text-center">
+        <h1 className="text-2xl font-bold mb-6 text-center text-slate-900">
           Agnos Staff Login
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Username */}
           <div>
-            <label className="block text-sm font-medium mb-1">Username</label>
+            <label className="block text-sm font-medium mb-1 text-slate-700">
+              Username
+            </label>
             <input
-              className="w-full border rounded-md px-3 py-2 text-sm"
+              className="w-full border rounded-md px-3 py-2 text-sm 
+                         text-slate-900 placeholder:text-slate-400"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
             />
           </div>
 
+          {/* Password */}
           <div>
-            <label className="block text-sm font-medium mb-1">Password</label>
+            <label className="block text-sm font-medium mb-1 text-slate-700">
+              Password
+            </label>
             <input
-              className="w-full border rounded-md px-3 py-2 text-sm"
+              className="w-full border rounded-md px-3 py-2 text-sm 
+                         text-slate-900 placeholder:text-slate-400"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -84,23 +88,27 @@ export default function LoginPage() {
             />
           </div>
 
+          {/* Hospital ID */}
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 text-slate-700">
               Hospital ID
             </label>
             <input
-              className="w-full border rounded-md px-3 py-2 text-sm"
+              className="w-full border rounded-md px-3 py-2 text-sm 
+                         text-slate-900 placeholder:text-slate-400"
               value={hospitalId}
               onChange={(e) => setHospitalId(e.target.value)}
             />
           </div>
 
+          {/* Error */}
           {error && (
             <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
               {error}
             </p>
           )}
 
+          {/* Login Button */}
           <button
             type="submit"
             disabled={loading}

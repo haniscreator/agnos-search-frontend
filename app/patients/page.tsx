@@ -3,11 +3,23 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+type Patient = {
+  id?: string;
+  patient_hn?: string;
+  national_id?: string;
+  passport_id?: string;
+  first_name_en?: string;
+  last_name_en?: string;
+  date_of_birth?: string;
+  phone_number?: string;
+  email?: string;
+};
+
 export default function PatientsPage() {
   const router = useRouter();
 
   // --- states ---
-  const [patients, setPatients] = useState<any[]>([]);
+  const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +46,7 @@ export default function PatientsPage() {
   // --- load all on mount ---
   useEffect(() => {
     loadPatients();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function loadPatients(opts?: { isSearch?: boolean }) {
@@ -56,6 +69,7 @@ export default function PatientsPage() {
         offset: 0,
       };
 
+      // apply filters only if set
       if (nationalId.trim() !== "") body.national_id = nationalId.trim();
       if (passportId.trim() !== "") body.passport_id = passportId.trim();
       if (name.trim() !== "") body.first_name = name.trim();
@@ -79,7 +93,20 @@ export default function PatientsPage() {
         return;
       }
 
-      setPatients(data.results || []);
+      // 🔥 Normalize backend fields (ID, PatientHN, FirstNameEN, etc.)
+      const normalized: Patient[] = (data.results || []).map((p: any) => ({
+        id: p.id ?? p.ID,
+        patient_hn: p.patient_hn ?? p.PatientHN,
+        national_id: p.national_id ?? p.NationalID,
+        passport_id: p.passport_id ?? p.PassportID,
+        first_name_en: p.first_name_en ?? p.FirstNameEN,
+        last_name_en: p.last_name_en ?? p.LastNameEN,
+        date_of_birth: p.date_of_birth ?? p.DateOfBirth,
+        phone_number: p.phone_number ?? p.PhoneNumber,
+        email: p.email ?? p.Email,
+      }));
+
+      setPatients(normalized);
     } catch (e) {
       console.error(e);
       setError("Network error");
@@ -89,13 +116,13 @@ export default function PatientsPage() {
     }
   }
 
-  async function handleSearch(e: any) {
+  async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     loadPatients({ isSearch: true });
   }
 
   // --- create patient ---
-  async function handleCreatePatient(e: any) {
+  async function handleCreatePatient(e: React.FormEvent) {
     e.preventDefault();
     setCreateError(null);
     setCreating(true);
@@ -107,7 +134,7 @@ export default function PatientsPage() {
         return;
       }
 
-      const body = {
+      const body: any = {
         patient_hn: newHN || undefined,
         national_id: newNationalId || undefined,
         first_name_en: newFirstName || undefined,
@@ -133,7 +160,10 @@ export default function PatientsPage() {
         return;
       }
 
-      // reset
+      // After create, reload list so it reflects filters and new record
+      await loadPatients();
+
+      // reset form
       setNewHN("");
       setNewNationalId("");
       setNewFirstName("");
@@ -141,9 +171,6 @@ export default function PatientsPage() {
       setNewDob("");
       setNewPhone("");
       setNewEmail("");
-
-      // reload list
-      await loadPatients();
     } catch (err) {
       console.error(err);
       setCreateError("Network error");
@@ -191,6 +218,7 @@ export default function PatientsPage() {
             placeholder="National ID"
             value={newNationalId}
             onChange={(e) => setNewNationalId(e.target.value)}
+            required
           />
           <input
             className="border px-3 py-2 rounded text-sm text-slate-900 placeholder:text-slate-400"
@@ -298,6 +326,10 @@ export default function PatientsPage() {
           >
             Clear & load all
           </button>
+
+          <span className="text-xs text-slate-500">
+            Showing {patients.length} patient(s)
+          </span>
         </div>
       </form>
 
@@ -325,7 +357,7 @@ export default function PatientsPage() {
 
             <tbody>
               {patients.map((p, idx) => (
-                <tr key={idx} className="border-t">
+                <tr key={p.id ?? idx} className="border-t">
                   <td className="px-3 py-2">{p.patient_hn}</td>
                   <td className="px-3 py-2">{p.national_id}</td>
                   <td className="px-3 py-2">{p.first_name_en}</td>
