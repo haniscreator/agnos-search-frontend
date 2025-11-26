@@ -30,6 +30,8 @@ export default function PatientsPage() {
   const [name, setName] = useState("");
   const [lastName, setLastName] = useState("");
   const [dob, setDob] = useState("");
+  const [phoneFilter, setPhoneFilter] = useState("");
+  const [emailFilter, setEmailFilter] = useState("");
 
   // create patient
   const [creating, setCreating] = useState(false);
@@ -91,6 +93,8 @@ export default function PatientsPage() {
       if (name.trim() !== "") body.first_name = name.trim(); // ✅
       if (lastName.trim() !== "") body.last_name = lastName.trim(); // ✅
       if (dob.trim() !== "") body.date_of_birth = dob.trim();
+      if (phoneFilter.trim() !== "") body.phone_number = phoneFilter.trim();
+      if (emailFilter.trim() !== "") body.email = emailFilter.trim();
 
       const res = await fetch("/api/patients/search", {
         method: "POST",
@@ -287,6 +291,18 @@ export default function PatientsPage() {
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
                 />
+                <input
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  placeholder="Phone"
+                  value={phoneFilter}
+                  onChange={(e) => setPhoneFilter(e.target.value)}
+                />
+                <input
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  placeholder="Email"
+                  value={emailFilter}
+                  onChange={(e) => setEmailFilter(e.target.value)}
+                />
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -316,6 +332,8 @@ export default function PatientsPage() {
                     setName("");
                     setLastName("");
                     setDob("");
+                    setPhoneFilter("");
+                    setEmailFilter("");
                     loadPatients();
                   }}
                   className="text-sm font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline"
@@ -437,9 +455,6 @@ export default function PatientsPage() {
                 </span>
                 New patient (demo pre-filled)
               </h2>
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-700">
-                Demo
-              </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
